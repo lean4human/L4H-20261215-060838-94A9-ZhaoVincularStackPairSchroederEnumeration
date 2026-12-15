@@ -15,14 +15,14 @@
       "state": "preparing",
       "target_digest": "8783273c9f2c1759616531ba6feb1fc9d7e4749db974fbd5f0512766a3e6afc1",
       "source": {
-        "revision": "a7a685728d0e2c3b8866ed4ee49deed1b9bbf24b",
+        "revision": "70fdbfe278933d80b78f6b5185781a42aa1013a2",
         "path": "README.md",
-        "sha256": "fc7a0d0a9dc05a0c68857aae727975ec60e558b54fbba5cbe356b19c120e1e6b",
+        "sha256": "b3b5cad212bde18be6e30e17bf24616eee2089ed0d1f6caf528ade2e64a72cef",
         "authors": [
           "William Zhao"
         ],
         "locator": "Section 5, Table 4, first pair in the A006318 row and the conjecture sentence immediately below the table, printed and PDF page 21.",
-        "prior_credit": "William Zhao proposed the enumeration and identified the matching sequence as OEIS A006318."
+        "prior_credit": "William Zhao posed the vincular enumeration and identified A006318. Jean-Luc Baril, Giulio Cerbai, Carine Khalil, and Vincent Vajnovszki established the classical enumeration in Section 3, Corollary 2 of arXiv:2004.01812v2. Every classical peak contains a consecutive peak in its spanning interval, so the specified vincular pair has the same stack output. Knuth’s classical output criterion then identifies the same sortable inputs."
       },
       "reading": {
         "en": {
@@ -31,9 +31,9 @@
           "value": "A proof would give an exact count at every positive length for the sorting class of the right-greedy stack with these two vincular restrictions."
         },
         "zh": {
-          "statement": "证明或否证，对每个正整数 $n$，均有\n$$\n\\bigl|\\operatorname{Sort}_n(\\mathrm{SC}_{1\\underline{32},\\,2\\underline{31}})\\bigr|=R_{n-1},\n$$\n其中 $R_m$ 是 OEIS A006318 中下标为 $m$ 的大施罗德数，且 $R_0=1$、$R_1=2$、$R_2=6$。等价地，\n$$\nR_m=\\sum_{k=0}^{m}\\binom{m+k}{2k}\\frac{1}{k+1}\\binom{2k}{k}.\n$$\n表 4 印作 $S_n$，并链接到 A006318。上式明确了该数列与正整数输入长度的对应关系。长度为 $1$ 的输入仅有一个，对应 $R_0$。若沿用论文猜想 3.30 中从零开始的施罗德数记法，表中的 $S_n$ 会相差一位。",
+          "statement": "证明或否证，对每个正整数 $n$，均有\n$$\n\\bigl|\\operatorname{Sort}_n(\\mathrm{SC}_{1\\underline{32},\\,2\\underline{31}})\\bigr|=R_{n-1},\n$$\n其中 $R_m$ 是 OEIS A006318 中下标为 $m$ 的大施罗德数，且 $R_0=1$、$R_1=2$、$R_2=6$。等价地，\n$$\nR_m=\\sum_{k=0}^{m}\\binom{m+k}{2k}\\frac{1}{k+1}\\binom{2k}{k}.\n$$\n表 4 印作 $S_n$，并链接到 A006318。这里把正整数长度 $n$ 的计数写成 $R_{n-1}$，长度为 $1$ 的唯一输入对应 $R_0$。这一约定与独立的猜想 3.30 中从零开始的施罗德数下标一致。",
           "title": "Zhao 同时规避邻接模式 1-32 与 2-31 的栈排序类的施罗德数计数",
-          "value": "证明该猜想将给出这对邻接模式所限定的右贪心栈排序类在每个正整数长度上的精确计数。"
+          "value": "本题形式化经典双禁型栈结果所导出的每个正整数长度上的精确计数。"
         }
       }
     }
