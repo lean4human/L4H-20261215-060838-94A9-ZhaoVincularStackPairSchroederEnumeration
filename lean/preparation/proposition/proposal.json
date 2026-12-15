@@ -1,0 +1,123 @@
+{
+  "clauses": [
+    {
+      "excerpt": "Let $n$ be a positive integer and let the input be a permutation of $1,\\ldots,n$.",
+      "id": "positive-length-permutations",
+      "lean_fragment": "def zhaoTableFourSortingCount (n : Nat) : Nat :=\n  (Finset.univ.filter (fun p : Equiv.Perm (Fin n) =>\n    zhaoTableFourAvoidsClassical231 (zhaoTableFourSort (List.ofFn fun i => (p i).val) []) =\n      true)).card\n\n/-- The large Schröder numbers indexed from zero, as in OEIS A006318. -/\ndef zhaoTableFourLargeSchroeder (m : Nat) : Nat :=\n  (Finset.range (m + 1)).sum fun k =>\n    Nat.choose (m + k) (2 * k) * (Nat.choose (2 * k) k / (k + 1))\n\ndef wishpool_target_prop : Prop :=\n  ∀ n : Nat, 0 < n →\n    zhaoTableFourSortingCount n = zhaoTableFourLargeSchroeder (n - 1)",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "模式 $1\\underline{32}$ 与 $2\\underline{31}$ 的下划线要求一次出现中的后两项在栈内相邻。对按顺序出现的三项 $a,b,c$，当 $b,c$ 相邻时，两个模式分别对应 $a<c<b$ 与 $c<a<b$。",
+      "id": "last-two-stack-positions-adjacent",
+      "lean_fragment": "def zhaoTableFourBlocked (next first : Nat) : List Nat → Bool\n  | [] => false\n  | second :: rest =>\n      decide ((next < second ∧ second < first) ∨\n        (second < next ∧ next < first)) ||\n      zhaoTableFourBlocked next second rest",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "右贪心栈排序映射 $\\mathrm{SC}_{1\\underline{32},\\,2\\underline{31}}$ 在压入下一项后仍同时规避两个模式时执行压栈。否则将栈顶弹到输出，并重试同一输入项。",
+      "id": "right-greedy-retry",
+      "lean_fragment": "def zhaoTableFourPush (next : Nat) : List Nat → List Nat × List Nat\n  | [] => ([next], [])\n  | top :: rest =>\n      if zhaoTableFourBlocked next top rest then\n        let (stack, popped) := zhaoTableFourPush next rest\n        (stack, top :: popped)\n      else\n        (next :: top :: rest, [])",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "输入耗尽后依次弹出栈内剩余各项。",
+      "id": "drain-and-output-order",
+      "lean_fragment": "/-- Process the remaining input and drain the stack when it is exhausted. -/\ndef zhaoTableFourSort : List Nat → List Nat → List Nat\n  | [], stack => stack\n  | next :: input, stack =>\n      let (newStack, popped) := zhaoTableFourPush next stack\n      popped ++ zhaoTableFourSort input newStack\n\ndef zhaoTableFourAvoidsClassical231 (word : List Nat) : Bool :=\n  let indices := List.range word.length\n  !(indices.any fun i => indices.any fun j => indices.any fun k =>\n    decide (i < j ∧ j < k ∧ word[k]! < word[i]! ∧ word[i]! < word[j]!))\n\ndef zhaoTableFourSortingCount (n : Nat) : Nat :=\n  (Finset.univ.filter (fun p : Equiv.Perm (Fin n) =>\n    zhaoTableFourAvoidsClassical231 (zhaoTableFourSort (List.ofFn fun i => (p i).val) []) =\n      true)).card",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "Its sorting class $\\operatorname{Sort}_n$ consists of inputs whose output avoids classical $231$, so it has no triple in output order with values $a,b,c$ satisfying $c<a<b$. The output condition has no adjacency requirement.",
+      "id": "classical-output-231",
+      "lean_fragment": "def zhaoTableFourAvoidsClassical231 (word : List Nat) : Bool :=\n  let indices := List.range word.length\n  !(indices.any fun i => indices.any fun j => indices.any fun k =>\n    decide (i < j ∧ j < k ∧ word[k]! < word[i]! ∧ word[i]! < word[j]!))\n\ndef zhaoTableFourSortingCount (n : Nat) : Nat :=\n  (Finset.univ.filter (fun p : Equiv.Perm (Fin n) =>\n    zhaoTableFourAvoidsClassical231 (zhaoTableFourSort (List.ofFn fun i => (p i).val) []) =\n      true)).card",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "该映射的排序类 $\\operatorname{Sort}_n$ 由输出规避经典模式 $231$ 的输入组成。也就是说，输出中不存在依次出现的三项 $a,b,c$ 满足 $c<a<b$，此处无相邻要求。",
+      "id": "sorting-class-cardinality",
+      "lean_fragment": "def zhaoTableFourSortingCount (n : Nat) : Nat :=\n  (Finset.univ.filter (fun p : Equiv.Perm (Fin n) =>\n    zhaoTableFourAvoidsClassical231 (zhaoTableFourSort (List.ofFn fun i => (p i).val) []) =\n      true)).card",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "William Zhao posed the vincular enumeration and identified A006318. Jean-Luc Baril, Giulio Cerbai, Carine Khalil, and Vincent Vajnovszki established the classical enumeration in Section 3, Corollary 2 of arXiv:2004.01812v2. Every classical peak contains a consecutive peak in its spanning interval, so the specified vincular pair has the same stack output. Knuth’s classical output criterion then identifies the same sortable inputs.",
+      "id": "classical-pair-reduction-and-credit",
+      "lean_fragment": "def zhaoTableFourBlocked (next first : Nat) : List Nat → Bool\n  | [] => false\n  | second :: rest =>\n      decide ((next < second ∧ second < first) ∨\n        (second < next ∧ next < first)) ||\n      zhaoTableFourBlocked next second rest\n\n/-- Return the stack after consuming one input entry and the entries popped\n    before that push, in output order. The stack is listed from top to bottom. -/\ndef zhaoTableFourPush (next : Nat) : List Nat → List Nat × List Nat\n  | [] => ([next], [])\n  | top :: rest =>\n      if zhaoTableFourBlocked next top rest then\n        let (stack, popped) := zhaoTableFourPush next rest\n        (stack, top :: popped)\n      else\n        (next :: top :: rest, [])\n\n/-- Process the remaining input and drain the stack when it is exhausted. -/\ndef zhaoTableFourSort : List Nat → List Nat → List Nat\n  | [], stack => stack\n  | next :: input, stack =>\n      let (newStack, popped) := zhaoTableFourPush next stack\n      popped ++ zhaoTableFourSort input newStack\n\ndef zhaoTableFourAvoidsClassical231 (word : List Nat) : Bool :=\n  let indices := List.range word.length\n  !(indices.any fun i => indices.any fun j => indices.any fun k =>\n    decide (i < j ∧ j < k ∧ word[k]! < word[i]! ∧ word[i]! < word[j]!))\n\ndef zhaoTableFourSortingCount (n : Nat) : Nat :=\n  (Finset.univ.filter (fun p : Equiv.Perm (Fin n) =>\n    zhaoTableFourAvoidsClassical231 (zhaoTableFourSort (List.ofFn fun i => (p i).val) []) =\n      true)).card",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "Prove or disprove that for every positive integer $n$,\n$$\n\\bigl|\\operatorname{Sort}_n(\\mathrm{SC}_{1\\underline{32},\\,2\\underline{31}})\\bigr|=R_{n-1},\n$$\nwhere $R_m$ is the large Schröder number at index $m$ in OEIS A006318, with $R_0=1$, $R_1=2$ and $R_2=6$. Equivalently,\n$$\nR_m=\\sum_{k=0}^{m}\\binom{m+k}{2k}\\frac{1}{k+1}\\binom{2k}{k}.\n$$",
+      "id": "schroeder-sum",
+      "lean_fragment": "/-- The large Schröder numbers indexed from zero, as in OEIS A006318. -/\ndef zhaoTableFourLargeSchroeder (m : Nat) : Nat :=\n  (Finset.range (m + 1)).sum fun k =>\n    Nat.choose (m + k) (2 * k) * (Nat.choose (2 * k) k / (k + 1))",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "证明或否证，对每个正整数 $n$，均有\n$$\n\\bigl|\\operatorname{Sort}_n(\\mathrm{SC}_{1\\underline{32},\\,2\\underline{31}})\\bigr|=R_{n-1},\n$$\n其中 $R_m$ 是 OEIS A006318 中下标为 $m$ 的大施罗德数，且 $R_0=1$、$R_1=2$、$R_2=6$。等价地，\n$$\nR_m=\\sum_{k=0}^{m}\\binom{m+k}{2k}\\frac{1}{k+1}\\binom{2k}{k}.\n$$\n表 4 印作 $S_n$，并链接到 A006318。这里把正整数长度 $n$ 的计数写成 $R_{n-1}$，长度为 $1$ 的唯一输入对应 $R_0$。这一约定与独立的猜想 3.30 中从零开始的施罗德数下标一致。",
+      "id": "all-positive-lengths-and-index-offset",
+      "lean_fragment": "def zhaoTableFourSortingCount (n : Nat) : Nat :=\n  (Finset.univ.filter (fun p : Equiv.Perm (Fin n) =>\n    zhaoTableFourAvoidsClassical231 (zhaoTableFourSort (List.ofFn fun i => (p i).val) []) =\n      true)).card\n\n/-- The large Schröder numbers indexed from zero, as in OEIS A006318. -/\ndef zhaoTableFourLargeSchroeder (m : Nat) : Nat :=\n  (Finset.range (m + 1)).sum fun k =>\n    Nat.choose (m + k) (2 * k) * (Nat.choose (2 * k) k / (k + 1))\n\ndef wishpool_target_prop : Prop :=\n  ∀ n : Nat, 0 < n →\n    zhaoTableFourSortingCount n = zhaoTableFourLargeSchroeder (n - 1)",
+      "source": "README.md"
+    }
+  ],
+  "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+  },
+  "kind": "open-question",
+  "producer_operation": "site-publication-70fdbfe278933d80b78f6b5185781a42aa1013a2",
+  "reading": {
+    "en": {
+      "contribution": "The frozen Lean target implements the right-greedy stack with both adjacency restrictions and counts inputs whose outputs avoid classical pattern 231. At each positive input length, this count equals the large Schröder number indexed by one less than the input length.",
+      "credit": "William Zhao posed the vincular enumeration in arXiv:2410.17057v1, Section 5, Table 4. Jean-Luc Baril, Giulio Cerbai, Carine Khalil, and Vincent Vajnovszki established the classical result in arXiv:2004.01812v2, Section 3, Corollaries 1 and 2. Knuth’s classical 231 criterion connects the first-stack output to sortability. Katalin Berlow gives background on the classical two-stack model and the Catalan cases.",
+      "motivation": "Zhao’s Table 4 identifies the large Schröder sequence for the inputs sorted by a stack with these two vincular restrictions. The consecutive peak reduction explains the count at every positive input length.",
+      "statement": "Prove or disprove that for every positive integer $n$,\n$$\n\\bigl|\\operatorname{Sort}_n(\\mathrm{SC}_{1\\underline{32},\\,2\\underline{31}})\\bigr|=R_{n-1},\n$$\nwhere $R_m$ is the large Schröder number at index $m$ in OEIS A006318, with $R_0=1$, $R_1=2$ and $R_2=6$. Equivalently,\n$$\nR_m=\\sum_{k=0}^{m}\\binom{m+k}{2k}\\frac{1}{k+1}\\binom{2k}{k}.\n$$\nTable 4 prints $S_n$ and links A006318. The displayed conjecture spells out the alignment of the sequence with positive input lengths. The unique input of length $1$ contributes $R_0$. The table's $S_n$ is off by one under the zero-based Schröder indexing used in the paper's Conjecture 3.30.",
+      "title": "Schröder enumeration for Zhao’s stack avoiding the vincular patterns 1-32 and 2-31"
+    },
+    "zh": {
+      "contribution": "冻结 Lean 目标定义满足两种邻接限制的右贪心栈，并计数输出规避经典模式 231 的输入。每个正输入长度的计数都等于下标比输入长度小一的大施罗德数。",
+      "credit": "William Zhao 在 arXiv:2410.17057v1 第 5 节表 4 提出邻接模式计数。Jean-Luc Baril、Giulio Cerbai、Carine Khalil 和 Vincent Vajnovszki 在 arXiv:2004.01812v2 第 3 节推论 1、2 确定经典模式对的排序类与计数。Knuth 的经典 231 判据将第一栈输出与可排序性联系起来。Katalin Berlow 的论文提供经典两栈模型和 Catalan 情形的背景。",
+      "motivation": "Zhao 在表 4 中将这对邻接限制下的可排序输入与大施罗德数对应。连续禁峰归约解释了该对应为何覆盖每个正长度。",
+      "statement": "证明或否证，对每个正整数 $n$，均有\n$$\n\\bigl|\\operatorname{Sort}_n(\\mathrm{SC}_{1\\underline{32},\\,2\\underline{31}})\\bigr|=R_{n-1},\n$$\n其中 $R_m$ 是 OEIS A006318 中下标为 $m$ 的大施罗德数，且 $R_0=1$、$R_1=2$、$R_2=6$。等价地，\n$$\nR_m=\\sum_{k=0}^{m}\\binom{m+k}{2k}\\frac{1}{k+1}\\binom{2k}{k}.\n$$\n表 4 印作 $S_n$，并链接到 A006318。这里把正整数长度 $n$ 的计数写成 $R_{n-1}$，长度为 $1$ 的唯一输入对应 $R_0$。这一约定与独立的猜想 3.30 中从零开始的施罗德数下标一致。",
+      "title": "Zhao 同时规避邻接模式 1-32 与 2-31 的栈排序类的施罗德数计数"
+    }
+  },
+  "repository": "lean4human/L4H-20261215-060838-94A9-ZhaoVincularStackPairSchroederEnumeration",
+  "review_scope": {
+    "boundary_cases": "The unique input at length one gives R₀=1. At lengths two and three the counts are 2 and 6. For a stack of size zero or one a trial cannot create a forbidden triple. At output length below three, classical 231 avoidance is automatic.",
+    "correspondence": {
+      "conclusion": "The number of qualifying inputs is the large Schröder number with zero-based index n−1, expressed as a finite binomial sum with exact Catalan division.",
+      "correspondence": "A newly created occurrence starts at the trial top. The recursive scan inspects the adjacent pair in its suffix. A blocked trial removes one top entry and retries, and an exhausted input drains the stack. The 231 test and cardinality then recover the source sorting class. Every classical forbidden peak yields a consecutive peak, so the classical count transfers at each length.",
+      "definitions": "Zhao §2.1 and §3 supply vincular adjacency, the right-greedy stack, and sortability through the second stack. Blocked, Push and Sort implement the first stack, and AvoidsClassical231 tests its output for the classical second-stack criterion.",
+      "hypotheses": "The input length is an arbitrary positive natural number and the input is an ordinary permutation of that length. The finite type Equiv.Perm (Fin n) encodes exactly those inputs after adding one to every value.",
+      "reviewer": "site-review-8SXOlArRKH1AVQT99wSHdSJK15_9v_ZwozrQFWCzRRc",
+      "scope": "The target captures the first pair in the A006318 row for all positive lengths. All four pairs in that row have the same first-stack map by the consecutive peak argument. The separate single-pattern Conjecture 3.30 supplies the zero-based indexing convention. On 2413 and 2314 the two sorting classes differ in opposite directions.",
+      "source_statement": "William Zhao, arXiv:2410.17057v1, §5, printed and PDF p. 21. Table 4 first pair of the A006318 row is (1-32, 2-31), with the two underlines running over 32 and 31. The sentence below the table reads “We leave the proof of these results tabulated in Table 4 as conjectures.”"
+    },
+    "dependencies": "Zhao v1 §1, §2.1, Lemma 3.1 and Table 4 plus Baril et al. v2 §2 and §3. Berlow v2 Definitions 1.2, 1.3 and 1.6, Theorem 1.5, and Corollary 1.7 give context. The Lean correspondence uses finite enumeration of permutations, order comparisons, list recursion and concatenation, and natural-number binomial arithmetic in the frozen Mathlib import.",
+    "domains": "Positive lengths n, permutations on n distinct values, finite stacks and output words of those values, and Schröder indices m=n−1 with 0≤k≤m.",
+    "nonvacuity": "Every positive length has a sortable increasing input. A rejected input is 2314, whose first-stack output is 3412. The sum contains the horizontal path term for every index.",
+    "preparer": "site-publication-70fdbfe278933d80b78f6b5185781a42aa1013a2",
+    "reviewer": "site-review-8SXOlArRKH1AVQT99wSHdSJK15_9v_ZwozrQFWCzRRc",
+    "source_sha256": "b3b5cad212bde18be6e30e17bf24616eee2089ed0d1f6caf528ade2e64a72cef",
+    "target_digest": "8783273c9f2c1759616531ba6feb1fc9d7e4749db974fbd5f0512766a3e6afc1"
+  },
+  "schema": "mathesis.paper-target-proposal.v1",
+  "source": {
+    "authors": [
+      "William Zhao"
+    ],
+    "locator": "Section 5, Table 4, first pair in the A006318 row and the conjecture sentence immediately below the table, printed and PDF page 21.",
+    "path": "README.md",
+    "prior_credit": "William Zhao posed the vincular enumeration and identified A006318. Jean-Luc Baril, Giulio Cerbai, Carine Khalil, and Vincent Vajnovszki established the classical enumeration in Section 3, Corollary 2 of arXiv:2004.01812v2. Every classical peak contains a consecutive peak in its spanning interval, so the specified vincular pair has the same stack output. Knuth’s classical output criterion then identifies the same sortable inputs.",
+    "revision": "70fdbfe278933d80b78f6b5185781a42aa1013a2",
+    "sha256": "b3b5cad212bde18be6e30e17bf24616eee2089ed0d1f6caf528ade2e64a72cef"
+  },
+  "source_digest": "b3b5cad212bde18be6e30e17bf24616eee2089ed0d1f6caf528ade2e64a72cef",
+  "sources": {
+    "README.md": {
+      "sha256": "b3b5cad212bde18be6e30e17bf24616eee2089ed0d1f6caf528ade2e64a72cef"
+    }
+  },
+  "target": {
+    "lean": "import Mathlib\n\n/-- Test whether pushing `next` creates 1-32 or 2-31 with the adjacent\n    entries `first` and its successor below it. -/\ndef zhaoTableFourBlocked (next first : Nat) : List Nat → Bool\n  | [] => false\n  | second :: rest =>\n      decide ((next < second ∧ second < first) ∨\n        (second < next ∧ next < first)) ||\n      zhaoTableFourBlocked next second rest\n\n/-- Return the stack after consuming one input entry and the entries popped\n    before that push, in output order. The stack is listed from top to bottom. -/\ndef zhaoTableFourPush (next : Nat) : List Nat → List Nat × List Nat\n  | [] => ([next], [])\n  | top :: rest =>\n      if zhaoTableFourBlocked next top rest then\n        let (stack, popped) := zhaoTableFourPush next rest\n        (stack, top :: popped)\n      else\n        (next :: top :: rest, [])\n\n/-- Process the remaining input and drain the stack when it is exhausted. -/\ndef zhaoTableFourSort : List Nat → List Nat → List Nat\n  | [], stack => stack\n  | next :: input, stack =>\n      let (newStack, popped) := zhaoTableFourPush next stack\n      popped ++ zhaoTableFourSort input newStack\n\ndef zhaoTableFourAvoidsClassical231 (word : List Nat) : Bool :=\n  let indices := List.range word.length\n  !(indices.any fun i => indices.any fun j => indices.any fun k =>\n    decide (i < j ∧ j < k ∧ word[k]! < word[i]! ∧ word[i]! < word[j]!))\n\ndef zhaoTableFourSortingCount (n : Nat) : Nat :=\n  (Finset.univ.filter (fun p : Equiv.Perm (Fin n) =>\n    zhaoTableFourAvoidsClassical231 (zhaoTableFourSort (List.ofFn fun i => (p i).val) []) =\n      true)).card\n\n/-- The large Schröder numbers indexed from zero, as in OEIS A006318. -/\ndef zhaoTableFourLargeSchroeder (m : Nat) : Nat :=\n  (Finset.range (m + 1)).sum fun k =>\n    Nat.choose (m + k) (2 * k) * (Nat.choose (2 * k) k / (k + 1))\n\ndef wishpool_target_prop : Prop :=\n  ∀ n : Nat, 0 < n →\n    zhaoTableFourSortingCount n = zhaoTableFourLargeSchroeder (n - 1)\n",
+    "state": "preparing",
+    "target_digest": "8783273c9f2c1759616531ba6feb1fc9d7e4749db974fbd5f0512766a3e6afc1"
+  },
+  "target_id": "proposition"
+}
